@@ -21,7 +21,7 @@ PageBase {
         ListRow {
             Layout.fillWidth: true
             text: "Web del proyecto"
-            subtitle: "Guías, novedades y descargas"
+            subtitle: "ocelado-linux.github.io: ediciones, instalación y descargas"
             iconPath: Icons.globe
             chevron: true
             onClicked: Qt.openUrlExternally(Theme.projectUrl)
@@ -33,7 +33,7 @@ PageBase {
             iconPath: Icons.bug
             tint: Theme.amber
             chevron: true
-            onClicked: Qt.openUrlExternally("https://github.com/ocelado-linux/ocelado-hello/issues")
+            onClicked: Qt.openUrlExternally(Theme.issuesUrl)
         }
     }
 

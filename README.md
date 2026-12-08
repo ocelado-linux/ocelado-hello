@@ -1,6 +1,6 @@
 # ocelado-hello
 
-Welcome app for [Ocelado Linux](https://github.com/ocelado-linux). It greets
+Welcome app for [Ocelado Linux](https://ocelado-linux.github.io/). It greets
 the user after installing and keeps the common settings in one place.
 
 It only runs on the desktop (Plasma): it opens when the user enters the
@@ -25,7 +25,7 @@ The interface is in Spanish for now.
 | Decky | Install or update Decky Loader (official installer, shows installed and latest version) and recommended plugins: Unifideck from GitHub, the rest from the Decky store (hash checked) |
 | Mandos y hardware | Bluetooth pairing, button test, fan and temperatures |
 | Aplicaciones | Recommended Flathub apps, installed in one go in the user's Flatpak installation (no password; Flathub added if missing) |
-| Ayuda | Links and bug report: saves system info + logs to Downloads and opens a pre-filled GitHub issue (with a QR code for the phone) |
+| Ayuda | Links to the website and known issues; bug report: saves system info + logs to Downloads and opens a pre-filled issue in `ocelado-packages`, like the website (with a QR code for the phone) |
 
 Decky only appears in the editions with Game Mode (Deck, Handheld).
 
