@@ -17,6 +17,8 @@ BuildRequires:  cargo-packaging
 # edition 2024
 BuildRequires:  rust >= 1.85
 BuildRequires:  gcc-c++
+# objdump: check that no Qt private API is linked (%build)
+BuildRequires:  binutils
 # CXX-Qt cargo builds do not link with GNU ld.bfd (.cargo/config.toml uses lld)
 BuildRequires:  lld
 BuildRequires:  pkgconfig
@@ -56,11 +58,19 @@ and a handheld layout driven by a controller.
 %autosetup -a1 -p1
 
 %build
-export QMAKE=%{_bindir}/qmake6
+# QML compiled to bytecode only: no Qt private API, so a Qt update in
+# Tumbleweed does not block "zypper dup" (see packaging/qmake-bytecode-only.sh)
+export QMAKE="$(sh packaging/qmake-bytecode-only.sh %{_bindir}/qmake6 "$PWD/qt-bytecode-only")"
 # CXX-Qt cargo builds do not link with GNU ld.bfd: lld through RUSTFLAGS
 # (vendor.tar.zst brings its own .cargo/config.toml)
 export RUSTFLAGS="%{build_rustflags} -C link-arg=-fuse-ld=lld"
 cargo build --offline --release --locked
+# fail here instead of on users' updates if private API comes back
+if objdump -T target/release/%{name} | grep -q 'PRIVATE_API'; then
+    echo "ERROR: %{name} links Qt private API:" >&2
+    objdump -T target/release/%{name} | grep 'PRIVATE_API' >&2
+    exit 1
+fi
 
 %install
 install -Dm0755 target/release/%{name} %{buildroot}%{_bindir}/%{name}
@@ -71,7 +81,7 @@ install -Dm0644 data/ocelado-hello.desktop %{buildroot}%{_datadir}/applications/
 install -Dm0644 data/ocelado-hello-autostart.desktop %{buildroot}%{_sysconfdir}/xdg/autostart/ocelado-hello.desktop
 
 %check
-export QMAKE=%{_bindir}/qmake6
+export QMAKE="$PWD/qt-bytecode-only/qmake"
 export RUSTFLAGS="%{build_rustflags} -C link-arg=-fuse-ld=lld"
 cargo test --offline --release --locked
 
