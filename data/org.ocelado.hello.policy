@@ -3,7 +3,7 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <vendor>Ocelado Linux</vendor>
-  <vendor_url>https://github.com/ocelado-linux</vendor_url>
+  <vendor_url>https://ocelado-linux.github.io/</vendor_url>
   <icon_name>ocelado-logo</icon_name>
 
   <action id="org.ocelado.hello.query">

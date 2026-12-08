@@ -10,7 +10,8 @@ use std::process::Command;
 use crate::config::home_dir;
 
 /// Where bug reports are filed.
-pub const ISSUES_URL: &str = "https://github.com/ocelado-linux/ocelado-hello/issues/new";
+/// System bugs, the same place the website sends them to.
+pub const ISSUES_URL: &str = "https://github.com/ocelado-linux/ocelado-packages/issues/new";
 
 pub struct SystemSummary {
     pub lines: Vec<(String, String)>,

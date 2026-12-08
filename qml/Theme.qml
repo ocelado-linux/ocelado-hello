@@ -35,7 +35,9 @@ QtObject {
 
     readonly property url logo: "qrc:/qt/qml/org/ocelado/hello/qml/assets/ocelado-logo.svg"
     readonly property url logoSmall: "qrc:/qt/qml/org/ocelado/hello/qml/assets/ocelado-logo-small.svg"
-    readonly property string projectUrl: "https://github.com/ocelado-linux"
+    readonly property string projectUrl: "https://ocelado-linux.github.io/"
+    /// Bugs of the system go where the website sends them
+    readonly property string issuesUrl: "https://github.com/ocelado-linux/ocelado-packages/issues"
 
     // Sizes
     readonly property int fontSmall: handheld ? 15 : 13

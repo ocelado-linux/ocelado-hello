@@ -3,7 +3,7 @@
     {
       "version": "0.4",
       "title": "Novedades en Ocelado 0.4",
-      "url": "https://github.com/ocelado-linux",
+      "url": "https://ocelado-linux.github.io/",
       "items": [
         { "title": "Nuevo instalador", "text": "Eliges disco, particiones y usuario al instalar." },
         { "title": "Navegador Growser incluido", "text": "Se actualiza junto al sistema." },
