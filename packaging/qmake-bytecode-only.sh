@@ -2,7 +2,8 @@
 # Ocelado Hello build helper: make CXX-Qt compile QML to bytecode only.
 #
 # CXX-Qt always runs qmlcachegen with ahead-of-time compilation to C++.
-# That C++ calls Qt's private QML API (QQmlPrivate::AOTCompiledContext...),
+# That C++ calls Qt's private QML API (QQmlPrivate::AOTCompiledContext,
+# AOTLookupValidation),
 # so the package requires e.g. libQt6Qml.so.6(Qt_6.12.0_PRIVATE_API): every
 # Qt update in Tumbleweed blocks "zypper dup" until the package is rebuilt.
 # With --only-bytecode there is no C++ from QML and no private API; Qt runs
@@ -24,9 +25,17 @@ for tool in "$libexec"/*; do
     ln -sfn "$tool" "$dir/$(basename "$tool")"
 done
 rm -f "$dir/qmlcachegen" "$dir/qmake"
+# Qt >= 6.12 also writes code that validates the lookups of the AOT code
+# (QQmlPrivate::AOTLookupValidation, private API too), even with
+# --only-bytecode: --no-aot-validation drops it. Older qmlcachegen do not
+# know the option and do not write that code.
+extra=""
+if "$libexec/qmlcachegen" --help 2>/dev/null | grep -q -- "--no-aot-validation"; then
+    extra="--no-aot-validation"
+fi
 cat > "$dir/qmlcachegen" <<SH
 #!/bin/sh
-exec "$libexec/qmlcachegen" --only-bytecode "\$@"
+exec "$libexec/qmlcachegen" --only-bytecode $extra "\$@"
 SH
 cat > "$dir/qmake" <<SH
 #!/bin/sh
