@@ -35,4 +35,20 @@
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/ocelado-hello/ocelado-hello-helper</annotate>
   </action>
+
+  <!-- ocelado-eac (from ocelado-release): full check, Easy Anti-Cheat setup
+       (removes boot keys) and the one-time anti-cheat boot. It touches
+       Secure Boot keys, so the password is asked (kept for a few minutes). -->
+  <action id="org.ocelado.hello.eac">
+    <description>Set up Easy Anti-Cheat</description>
+    <description xml:lang="es">Preparar Easy Anti-Cheat</description>
+    <message>Authentication is required to set up Easy Anti-Cheat</message>
+    <message xml:lang="es">Se necesita autenticación para preparar Easy Anti-Cheat</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/ocelado-eac</annotate>
+  </action>
 </policyconfig>

@@ -11,7 +11,7 @@ use std::sync::OnceLock;
 use cxx_qt::{CxxQtType, Threading};
 use cxx_qt_lib::QString;
 
-use crate::{apps, boot, config, decky, gamepad, news, report, sensors, storage, system, updates};
+use crate::{apps, boot, config, decky, eac, gamepad, news, report, sensors, storage, system, updates};
 
 #[cxx_qt::bridge]
 pub mod qobject {
@@ -75,6 +75,14 @@ pub mod qobject {
         #[qproperty(QString, decky_latest)]
         #[qproperty(QString, plugins_json)]
         #[qproperty(QString, apps_json)]
+        // Easy Anti-Cheat (ocelado-eac)
+        #[qproperty(bool, eac_available)]
+        #[qproperty(QString, eac_json)]
+        #[qproperty(bool, eac_checking)]
+        #[qproperty(bool, eac_running)]
+        #[qproperty(i32, eac_step)]
+        #[qproperty(QString, eac_log)]
+        #[qproperty(QString, eac_result_json)]
         // News
         #[qproperty(bool, news_available)]
         #[qproperty(QString, news_json)]
@@ -139,6 +147,20 @@ pub mod qobject {
         /// `ids_json`: JSON array of Flatpak app ids.
         #[qinvokable]
         fn install_apps(self: Pin<&mut Backend>, ids_json: &QString);
+
+        // Easy Anti-Cheat
+        /// `ocelado-eac status`; `full` runs it as root (boot keys too).
+        #[qinvokable]
+        fn eac_check(self: Pin<&mut Backend>, full: bool);
+        /// `ocelado-eac install`; empty `password` when there are no boot
+        /// keys to remove. `force`: Steam Deck with modified firmware.
+        #[qinvokable]
+        fn eac_install(self: Pin<&mut Backend>, password: &QString, force: bool);
+        /// Restarts once into the anti-cheat boot entry.
+        #[qinvokable]
+        fn eac_boot(self: Pin<&mut Backend>);
+        #[qinvokable]
+        fn reboot_to_firmware(self: Pin<&mut Backend>);
 
         // Help and news
         #[qinvokable]
@@ -211,6 +233,13 @@ pub struct BackendRust {
     decky_latest: QString,
     plugins_json: QString,
     apps_json: QString,
+    eac_available: bool,
+    eac_json: QString,
+    eac_checking: bool,
+    eac_running: bool,
+    eac_step: i32,
+    eac_log: QString,
+    eac_result_json: QString,
     news_available: bool,
     news_json: QString,
     report_path: QString,
@@ -264,6 +293,7 @@ impl cxx_qt::Initialize for qobject::Backend {
         self.as_mut().set_disks_json(qs("[]"));
         self.as_mut().set_apps_json(qs("[]"));
         self.as_mut().set_sensors_json(qs("{}"));
+        self.as_mut().set_eac_available(eac::available());
         self.as_mut().rust_mut().config = config;
         if let Ok(path) = std::env::var("OCELADO_HELLO_SCREENSHOT") {
             self.as_mut().set_screenshot_path(qs(path));
@@ -568,6 +598,80 @@ impl qobject::Backend {
                 obj.finish(result, "Aplicaciones instaladas.");
             },
         );
+    }
+
+    // ---- Easy Anti-Cheat ----
+
+    pub fn eac_check(mut self: Pin<&mut Self>, full: bool) {
+        if *self.eac_checking() || *self.eac_running() {
+            return;
+        }
+        self.as_mut().set_eac_available(eac::available());
+        self.as_mut().set_eac_checking(true);
+        self.spawn_task("", move || eac::status(full), |mut obj, status| {
+            obj.as_mut().set_eac_checking(false);
+            // A cancelled password prompt keeps the last result on screen.
+            if status.state == "error" && !obj.eac_json().is_empty() && status.error.starts_with("Autorización") {
+                obj.action_done(false, qs(status.error));
+                return;
+            }
+            obj.as_mut().set_eac_json(to_json(&status));
+        });
+    }
+
+    pub fn eac_install(mut self: Pin<&mut Self>, password: &QString, force: bool) {
+        if *self.eac_running() || *self.busy() {
+            return;
+        }
+        let password = password.to_string();
+        let password = (!password.is_empty()).then_some(password);
+        self.as_mut().set_eac_log(QString::default());
+        self.as_mut().set_eac_result_json(QString::default());
+        self.as_mut().set_eac_step(0);
+        self.as_mut().set_eac_running(true);
+        let thread = self.qt_thread();
+        self.spawn_task(
+            "Preparando el modo anti-cheat… puede tardar varios minutos.",
+            move || {
+                eac::install(password, force, move |line| {
+                    let _ = thread.queue(move |mut obj| {
+                        if let Some((n, _)) = eac::step_of(&line) {
+                            obj.as_mut().set_eac_step(n as i32);
+                        }
+                        let mut log = obj.eac_log().to_string();
+                        log.push_str(&line);
+                        log.push('\n');
+                        // Keep the panel light: zypper can print a lot.
+                        if log.len() > 200_000 {
+                            let cut = log.len() - 150_000;
+                            let cut = log[cut..].find('\n').map_or(cut, |i| cut + i + 1);
+                            log.drain(..cut);
+                        }
+                        obj.as_mut().set_eac_log(qs(log));
+                    });
+                })
+            },
+            |mut obj, (result, _log)| {
+                obj.as_mut().set_busy(false);
+                obj.as_mut().set_busy_text(QString::default());
+                obj.as_mut().set_eac_running(false);
+                obj.as_mut().set_eac_result_json(to_json(&result));
+                // Show what changed.
+                obj.eac_check(false);
+            },
+        );
+    }
+
+    pub fn eac_boot(self: Pin<&mut Self>) {
+        self.spawn_task("Reiniciando en modo anti-cheat…", eac::boot, |obj, result| {
+            obj.finish(result, "");
+        });
+    }
+
+    pub fn reboot_to_firmware(self: Pin<&mut Self>) {
+        if let Err(e) = eac::reboot_to_firmware() {
+            self.action_done(false, qs(e));
+        }
     }
 
     // ---- Help and news ----

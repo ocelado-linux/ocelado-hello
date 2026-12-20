@@ -23,6 +23,7 @@ The interface is in Spanish for now.
 | Kernel y arranque | Running kernel (OGC or linux-tkg), reboot into the other one, session at power-on (last / Game Mode / Desktop) |
 | Almacenamiento | Disks, usage and Steam libraries; prepare a microSD/USB disk for games (ext4), eject |
 | Decky | Install or update Decky Loader (official installer, shows installed and latest version) and recommended plugins: Unifideck from GitHub, the rest from the Decky store (hash checked) |
+| Easy Anti-Cheat | Fortnite and other EAC games, through `ocelado-eac` (ocelado-release ≥ 1.56): checklist from `ocelado-eac status`, *Instalar / completar* (`install`, with the MokManager password and live progress), restart into the anti-cheat entry (`boot`) or into the BIOS |
 | Mandos y hardware | Bluetooth pairing, button test, fan and temperatures |
 | Aplicaciones | Recommended Flathub apps, installed in one go in the user's Flatpak installation (no password; Flathub added if missing) |
 | Ayuda | Links to the website and known issues; bug report: saves system info + logs to Downloads and opens a pre-filled issue in `ocelado-packages`, like the website (with a QR code for the phone) |
@@ -73,7 +74,9 @@ started with `pkexec`, each with a polkit action:
 | `ocelado-hello-query` | `org.ocelado.hello.query` | list snapshots |
 | `ocelado-hello-helper` | `org.ocelado.hello.manage` | update, rollback, background updates, session at power-on, next kernel, format a microSD/USB disk, install/update Decky, install listed Decky plugins |
 
-Both validate every argument and only accept a fixed set of commands. As on
+| `/usr/bin/ocelado-eac` (ocelado-release) | `org.ocelado.hello.eac` | full check (`status` as root), `install`, `boot`; asks for the password (`auth_admin_keep`) as it touches Secure Boot keys |
+
+The two helpers validate every argument and only accept a fixed set of commands. As on
 SteamOS, the user at the device does not need a password (Game Mode has no
 polkit agent to ask for one); set `allow_active` to `auth_admin_keep` in
 `data/org.ocelado.hello.policy` to require it.
@@ -121,6 +124,8 @@ and `vendor.tar.zst`.
 
 - `OCELADO_HELLO_LIBEXEC=/path` runs the helpers from another folder (pkexec
   still needs the policy installed).
+- `OCELADO_EAC=/path/fake-ocelado-eac` uses another `ocelado-eac` (with a fake
+  `pkexec` first in `PATH`, to try every result of `status` and `install`).
 - `OCELADO_HELLO_SCREENSHOT=/tmp/shot.png ocelado-hello --handheld` saves a
   screenshot after start-up and quits.
 - `OCELADO_HELLO_NAV=down,down,accept` replays gamepad actions before the
@@ -141,6 +146,22 @@ and `vendor.tar.zst`.
    (1.5 s)** to end it, as on SteamOS; with a mouse, *Terminar*. If L1/R1 do
    not light up, the controller is not reaching the app (Steam's desktop
    layout keeps them), not a section problem.
+
+### Easy Anti-Cheat
+
+The section only runs `ocelado-eac` and shows what it prints (see
+`src/eac.rs`): sections, `OK`/`NO` items and notes, translated to Spanish
+where the text is known and kept as is otherwise. `status` returns 0 only
+when booted from the anti-cheat entry, so booted normally the page treats
+"only the running-kernel items fail" as *installed, restart into anti-cheat
+mode*. `install` gets the MokManager password on stdin (only asked when the
+status shows boot keys to remove, or when `install` says it needs one). It
+exits 0 even if the EAC service download failed, so the page also looks for
+that in the log.
+
+**Before publishing:** `--mok-password-stdin` has not been tried on real
+hardware yet. Try it on a machine with an extra MOK key: the blue MokManager
+screen must accept the password typed in the app.
 
 ### Controller
 
