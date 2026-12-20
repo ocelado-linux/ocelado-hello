@@ -24,6 +24,7 @@ const QML_FILES: &[&str] = &[
     "qml/KernelPage.qml",
     "qml/StoragePage.qml",
     "qml/DeckyPage.qml",
+    "qml/EacPage.qml",
     "qml/ControllersPage.qml",
     "qml/AppsPage.qml",
     "qml/HelpPage.qml",

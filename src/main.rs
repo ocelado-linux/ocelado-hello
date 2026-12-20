@@ -3,6 +3,7 @@ mod boot;
 mod bridge;
 mod config;
 mod decky;
+mod eac;
 mod gamepad;
 mod news;
 mod privileged;
@@ -22,7 +23,8 @@ Uso: ocelado-hello [opciones]
   --handheld         Fuerza la interfaz handheld (mando, pantalla completa).
   --desktop          Fuerza la interfaz de escritorio.
   --page <id>        Abre una sección: welcome, updates, kernel, storage,
-                     decky, controllers, apps, help, wizard.
+                     decky, eac, controllers, apps, help,
+                     wizard.
   --news             Muestra las novedades de la versión instalada.
   -h, --help         Muestra esta ayuda.
 ";

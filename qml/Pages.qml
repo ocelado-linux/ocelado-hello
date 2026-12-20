@@ -10,6 +10,7 @@ QtObject {
         { id: "kernel", title: "Kernel y arranque", short: "Kernel", icon: Icons.kernel, file: "KernelPage.qml" },
         { id: "storage", title: "Almacenamiento", short: "Discos", icon: Icons.storage, file: "StoragePage.qml" },
         { id: "decky", title: "Decky", short: "Decky", icon: Icons.decky, file: "DeckyPage.qml", gameMode: true },
+        { id: "eac", title: "Easy Anti-Cheat", short: "Anti-cheat", icon: Icons.shield, file: "EacPage.qml" },
         { id: "controllers", title: "Mandos y hardware", short: "Mandos", icon: Icons.controllers, file: "ControllersPage.qml" },
         { id: "apps", title: "Aplicaciones", short: "Apps", icon: Icons.apps, file: "AppsPage.qml" },
         { id: "help", title: "Ayuda y comunidad", short: "Ayuda", icon: Icons.help, file: "HelpPage.qml" }

@@ -11,6 +11,8 @@ QtObject {
     readonly property string controllers: "M8 7h8a5 5 0 0 1 0 10H8A5 5 0 0 1 8 7zM8 10v4M6 12h4"
     readonly property string apps: "M4.5 3h4A1.5 1.5 0 0 1 10 4.5v4A1.5 1.5 0 0 1 8.5 10h-4A1.5 1.5 0 0 1 3 8.5v-4A1.5 1.5 0 0 1 4.5 3zM15.5 3h4A1.5 1.5 0 0 1 21 4.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 14 8.5v-4A1.5 1.5 0 0 1 15.5 3zM4.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 8.5 21h-4A1.5 1.5 0 0 1 3 19.5v-4A1.5 1.5 0 0 1 4.5 14zM15.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z"
     readonly property string help: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"
+    readonly property string shield: "M12 3l8 3v6c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"
+    readonly property string cross: "M6 6l12 12M18 6L6 18"
     readonly property string check: "M5 12l5 5 9-10"
     readonly property string chevron: "M9 6l6 6-6 6"
     readonly property string rollback: "M3 12a9 9 0 1 0 3-6.7M3 4v5h5"
