@@ -6,7 +6,7 @@ import org.ocelado.hello
 PageBase {
     id: page
     title: "Aplicaciones"
-    description: "Una selección de apps de Flathub que funcionan bien en Ocelado. Marca las que quieras e instálalas de una vez."
+    description: "Una selección de apps que funcionan bien en Ocelado, casi todas de Flathub. Marca las que quieras e instálalas de una vez."
     hints: [{ key: "Y", text: "Instalar" }]
 
     readonly property var apps: JSON.parse(Backend.appsJson)

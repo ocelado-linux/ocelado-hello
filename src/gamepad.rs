@@ -86,6 +86,9 @@ pub fn spawn(send: impl Fn(Event) + Send + 'static) {
                             Button::North => "y",
                             Button::LeftTrigger => "prev",
                             Button::RightTrigger => "next",
+                            // Fullscreen handheld window: no title bar
+                            Button::Select => "view",
+                            Button::Start => "menu",
                             _ => continue,
                         };
                         send(Event::Nav(action));

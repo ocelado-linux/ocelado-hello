@@ -22,10 +22,10 @@ The interface is in Spanish for now.
 | Actualizaciones | `transactional-update dup`, Flatpak updates, background updates (timer), snapper snapshots and rollback |
 | Arranque | Session at power-on (last / Game Mode / Desktop); editions with Game Mode only |
 | Almacenamiento | Disks, usage and Steam libraries; prepare a microSD/USB disk for games (ext4), eject |
-| Decky | Install or update Decky Loader (official installer, shows installed and latest version) and recommended plugins: Unifideck from GitHub, the rest from the Decky store (hash checked) |
+| Decky | Install or update Decky Loader (official installer, shows installed and latest version) and recommended plugins: Panel de Control and Unifideck from their GitHub releases (sha256 checked when GitHub publishes it), the rest from the Decky store (hash checked) |
 | Easy Anti-Cheat | Fortnite and other EAC games, through `ocelado-eac` (ocelado-release ≥ 1.56): checklist from `ocelado-eac status`, *Instalar / completar* (`install`, with the MokManager password and live progress), restart into the anti-cheat entry (`boot`) or into the BIOS |
 | Mandos y hardware | Bluetooth pairing, button test, fan and temperatures |
-| Aplicaciones | Recommended Flathub apps, installed in one go in the user's Flatpak installation (no password; Flathub added if missing) |
+| Aplicaciones | Recommended apps, installed in one go without a password: Flathub apps in the user's Flatpak installation (Flathub added if missing); ArtCraft Launcher from ArtCraft's own Flatpak repository (added to the user's installation); RecompLauncher as its official AppImage from GitHub (sha256 checked) in `~/Applications`, with a menu entry; it updates itself |
 | Ayuda | Links to the website and known issues; bug report: saves system info + logs to Downloads and opens a pre-filled issue in `ocelado-packages`, like the website (with a QR code for the phone) |
 
 Decky only appears in the editions with Game Mode (Deck, Handheld).
@@ -168,7 +168,10 @@ screen must accept the password typed in the app.
 ### Controller
 
 Navigation is spatial (the nearest control in that direction) and stays
-inside the page or the open dialog; L1/R1 change section. In the desktop
+inside the page or the open dialog; L1/R1 change section. The handheld layout is
+fullscreen, without a title bar: the top bar has minimize and close buttons,
+and View minimizes and Menu closes (after asking; also asks when a task is
+running). In the desktop
 session Steam's controller layout also sends arrow/Enter/Esc keys for the
 same press: whichever arrives first is used and the other is dropped
 (`cpp/helpers.h`), and a press seen from two devices (the Deck's controller

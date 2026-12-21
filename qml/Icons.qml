@@ -12,6 +12,7 @@ QtObject {
     readonly property string help: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"
     readonly property string shield: "M12 3l8 3v6c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"
     readonly property string cross: "M6 6l12 12M18 6L6 18"
+    readonly property string minimize: "M5 12h14"
     readonly property string check: "M5 12l5 5 9-10"
     readonly property string chevron: "M9 6l6 6-6 6"
     readonly property string rollback: "M3 12a9 9 0 1 0 3-6.7M3 4v5h5"
