@@ -147,7 +147,7 @@ mod tests {
 
     #[test]
     fn builds_issue_url_and_qr() {
-        let s = SystemSummary { lines: vec![("Kernel".into(), "6.17-ogc".into())] };
+        let s = SystemSummary { lines: vec![("Kernel".into(), "6.17.9-1-default".into())] };
         let url = issue_url("La pantalla se queda en negro\nal volver", &s);
         assert!(url.starts_with(ISSUES_URL));
         assert!(url.contains("title=La%20pantalla"));

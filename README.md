@@ -20,7 +20,7 @@ The interface is in Spanish for now.
 |---|---|
 | Bienvenida | Edition, version, kernel and device; first steps |
 | Actualizaciones | `transactional-update dup`, Flatpak updates, background updates (timer), snapper snapshots and rollback |
-| Kernel y arranque | Running kernel (OGC or linux-tkg), reboot into the other one, session at power-on (last / Game Mode / Desktop) |
+| Arranque | Session at power-on (last / Game Mode / Desktop); editions with Game Mode only |
 | Almacenamiento | Disks, usage and Steam libraries; prepare a microSD/USB disk for games (ext4), eject |
 | Decky | Install or update Decky Loader (official installer, shows installed and latest version) and recommended plugins: Unifideck from GitHub, the rest from the Decky store (hash checked) |
 | Easy Anti-Cheat | Fortnite and other EAC games, through `ocelado-eac` (ocelado-release ≥ 1.56): checklist from `ocelado-eac status`, *Instalar / completar* (`install`, with the MokManager password and live progress), restart into the anti-cheat entry (`boot`) or into the BIOS |
@@ -59,8 +59,8 @@ ocelado-hello [--desktop | --handheld] [--page <id>] [--autostart] [--news]
   a gamescope (Game Mode) session it exits without opening anything.
 - Without `--desktop`/`--handheld` the handheld layout is used on the editions
   with Game Mode (Deck, Handheld) and the desktop one on Desktop editions.
-- Pages: `welcome`, `updates`, `kernel`, `storage`, `decky`, `controllers`,
-  `apps`, `help`, `wizard`.
+- Pages: `welcome`, `updates`, `boot`, `storage`, `decky`, `eac`,
+  `controllers`, `apps`, `help`, `wizard`.
 
 User settings: `~/.config/ocelado-hello/config.toml`.
 
@@ -72,7 +72,7 @@ started with `pkexec`, each with a polkit action:
 | Helper | polkit action | Does |
 |---|---|---|
 | `ocelado-hello-query` | `org.ocelado.hello.query` | list snapshots |
-| `ocelado-hello-helper` | `org.ocelado.hello.manage` | update, rollback, background updates, session at power-on, next kernel, format a microSD/USB disk, install/update Decky, install listed Decky plugins |
+| `ocelado-hello-helper` | `org.ocelado.hello.manage` | update, rollback, background updates, session at power-on, format a microSD/USB disk, install/update Decky, install listed Decky plugins |
 
 | `/usr/bin/ocelado-eac` (ocelado-release) | `org.ocelado.hello.eac` | full check (`status` as root), `install`, `boot`; asks for the password (`auth_admin_keep`) as it touches Secure Boot keys |
 
@@ -83,10 +83,12 @@ polkit agent to ask for one); set `allow_active` to `auth_admin_keep` in
 
 The helper relies on Ocelado's own pieces:
 - session at power-on: `BOOT_SESSION` in `/etc/ogc-handheld/boot-session.conf`
-  (deckifier);
-- next kernel: `/var/lib/ocelado/kernel-flavor` and
-  `/usr/libexec/ocelado/grub-default` (ocelado-release), then
-  `transactional-update grub.cfg`.
+  (deckifier).
+
+There is no kernel choice: every edition runs openSUSE's `kernel-default`
+(signed by openSUSE, which Secure Boot and Easy Anti-Cheat accept), for the
+normal boot and for the anti-cheat entry. The welcome page only shows
+`uname -r` (`X.Y.Z-N-default`).
 
 ## Building
 

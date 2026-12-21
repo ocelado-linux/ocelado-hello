@@ -611,9 +611,8 @@ Keys
   OK    no other MOK keys
 Boot keys in the TPM event log (what EAC compares with its list)
         not checked: run 'sudo ocelado-eac status' to read the TPM event log
-Running kernel (6.17.9-ogc1)
-  NO    not kernel-default: the anti-cheat entries boot it
-        run: ocelado-eac boot
+Running kernel (6.17.9-1-default)
+  OK    openSUSE kernel-default (openSUSE Secure Boot CA)
   NO    not booted from the anti-cheat entry
         run: ocelado-eac boot
   NO    kernel lockdown off
@@ -626,7 +625,7 @@ Running kernel (6.17.9-ogc1)
 Easy Anti-Cheat service
   OK    easyanticheat_eos installed
 
-5 problem(s). Fix them in that order; 'ocelado-eac install' does the software part.
+4 problem(s). Fix them in that order; 'ocelado-eac install' does the software part.
 ";
 
     #[test]
@@ -634,15 +633,16 @@ Easy Anti-Cheat service
         let s = parse_status(NORMAL, 1, false);
         let ids: Vec<&str> = s.sections.iter().map(|s| s.id.as_str()).collect();
         assert_eq!(ids, ["firmware", "keys", "eventlog", "kernel", "service"]);
-        assert_eq!(s.problems, 5);
-        assert_eq!(s.summary, "Faltan 5 cosas");
+        assert_eq!(s.problems, 4);
+        assert_eq!(s.summary, "Faltan 4 cosas");
         assert_eq!(s.sections[2].notes, ["Sin comprobar: pulsa «Comprobación completa»."]);
         assert!(s.sections[2].checks.is_empty());
         assert!(!s.keys_checked);
         assert_eq!(s.sections[3].title, "Kernel en uso");
         let kernel = &s.sections[3].checks;
-        assert!(!kernel[0].ok);
-        assert_eq!(kernel[0].notes, ["Se arregla arrancando en modo anti-cheat."]);
+        assert!(kernel[0].ok);
+        assert!(!kernel[1].ok);
+        assert_eq!(kernel[1].notes, ["Se arregla arrancando en modo anti-cheat."]);
         assert_eq!(kernel[4].text, "IOMMU en modo passthrough (dominios: identity)");
         assert_eq!(kernel[7].notes, ["Driver ryzen_smu: OE (O = externo, E = sin firmar)"]);
         // installed: booting into the anti-cheat entry is what is missing

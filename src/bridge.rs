@@ -49,7 +49,6 @@ pub mod qobject {
         #[qproperty(QString, device_name)]
         #[qproperty(bool, steam_deck)]
         #[qproperty(QString, kernel_release)]
-        #[qproperty(QString, kernel_flavor)]
         #[qproperty(i32, cpu_level)]
         // Interface
         #[qproperty(bool, handheld)]
@@ -63,9 +62,8 @@ pub mod qobject {
         #[qproperty(bool, snapshots_loaded)]
         #[qproperty(bool, auto_updates)]
         #[qproperty(bool, reboot_pending)]
-        // Kernel and boot
+        // Boot
         #[qproperty(QString, boot_session)]
-        #[qproperty(QString, kernels_json)]
         // Storage and hardware
         #[qproperty(QString, disks_json)]
         #[qproperty(QString, sensors_json)]
@@ -98,7 +96,7 @@ pub mod qobject {
         #[qproperty(QString, dev_nav)]
         type Backend = super::BackendRust;
 
-        /// Reloads Decky, plugin, app, kernel and disk states.
+        /// Reloads Decky, plugin, app, boot and disk states.
         #[qinvokable]
         fn refresh(self: Pin<&mut Backend>);
         #[qinvokable]
@@ -120,11 +118,9 @@ pub mod qobject {
         #[qinvokable]
         fn reboot(self: Pin<&mut Backend>);
 
-        // Kernel and boot
+        // Boot
         #[qinvokable]
         fn change_boot_session(self: Pin<&mut Backend>, mode: &QString);
-        #[qinvokable]
-        fn reboot_into_kernel(self: Pin<&mut Backend>, flavor: &QString);
 
         // Storage and hardware
         #[qinvokable]
@@ -212,7 +208,6 @@ pub struct BackendRust {
     device_name: QString,
     steam_deck: bool,
     kernel_release: QString,
-    kernel_flavor: QString,
     cpu_level: i32,
     handheld: bool,
     start_page: QString,
@@ -225,7 +220,6 @@ pub struct BackendRust {
     auto_updates: bool,
     reboot_pending: bool,
     boot_session: QString,
-    kernels_json: QString,
     disks_json: QString,
     sensors_json: QString,
     decky_installed: bool,
@@ -269,7 +263,6 @@ impl cxx_qt::Initialize for qobject::Backend {
         let device = system::Device::load();
         let edition = system::Edition::detect(&os, &device);
         let kernel = system::kernel_release();
-        let flavor = system::KernelFlavor::from_release(&kernel);
         let config = config::Config::load();
         let start = START.get().cloned().unwrap_or_default();
 
@@ -283,7 +276,6 @@ impl cxx_qt::Initialize for qobject::Backend {
         self.as_mut().set_device_name(qs(device.display_name()));
         self.as_mut().set_steam_deck(device.is_steam_deck());
         self.as_mut().set_kernel_release(qs(&kernel));
-        self.as_mut().set_kernel_flavor(qs(flavor.id()));
         self.as_mut().set_cpu_level(system::x86_64_level().unwrap_or(0) as i32);
         self.as_mut().set_handheld(start.handheld);
         self.as_mut().set_start_page(qs(&start.start_page));
@@ -361,7 +353,6 @@ impl qobject::Backend {
         self.as_mut().set_decky_version(qs(decky::installed_version()));
         self.as_mut().set_plugins_json(to_json(&decky::plugin_states()));
         self.as_mut().set_boot_session(qs(boot::boot_session()));
-        self.as_mut().set_kernels_json(to_json(&boot::installed_kernels()));
         self.as_mut().refresh_sensors();
         // flatpak, lsblk and systemctl take a moment: off the GUI thread.
         self.spawn_task(
@@ -478,7 +469,7 @@ impl qobject::Backend {
         }
     }
 
-    // ---- Kernel and boot ----
+    // ---- Boot ----
 
     pub fn change_boot_session(self: Pin<&mut Self>, mode: &QString) {
         let mode = mode.to_string();
@@ -492,13 +483,6 @@ impl qobject::Backend {
                 }
             },
         );
-    }
-
-    pub fn reboot_into_kernel(self: Pin<&mut Self>, flavor: &QString) {
-        let flavor = flavor.to_string();
-        self.spawn_task("Preparando el reinicio…", move || boot::reboot_into(&flavor), |obj, result| {
-            obj.finish(result, "Reiniciando…");
-        });
     }
 
     // ---- Storage and hardware ----

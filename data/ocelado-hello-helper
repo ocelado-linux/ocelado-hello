@@ -7,7 +7,6 @@
 #   rollback <snapshot>            boot that snapshot from the next reboot
 #   auto-updates on|off            transactional-update.timer
 #   boot-session last|gamemode|desktop
-#   next-kernel ogc|tkg            GRUB default kernel type from the next boot
 #   format-device <disk>           wipe a microSD/USB disk, one ext4 partition
 #   install-decky                  install or update Decky Loader
 #   install-plugins <id>...        Decky plugins from the fixed list below
@@ -59,22 +58,6 @@ boot-session)
     [ -e /etc/ocelado/boot-session.conf ] && conf=/etc/ocelado/boot-session.conf
     mkdir -p "${conf%/*}"
     printf '# Session at power-on: last, gamemode or desktop (set by ocelado-hello)\nBOOT_SESSION=%s\n' "$mode" > "$conf"
-    ;;
-
-next-kernel)
-    flavor="${1:-}"
-    case "$flavor" in ogc|tkg) ;; *) die "Kernel no válido" ;; esac
-    case "$flavor" in
-        ogc) ls /boot/vmlinuz-*-ogc >/dev/null 2>&1 || die "OGC no está instalado" ;;
-        tkg) ls /boot/vmlinuz-*-tkg* >/dev/null 2>&1 || die "linux-tkg no está instalado" ;;
-    esac
-    # ocelado-release keeps the newest kernel of the last booted type on top
-    # of the GRUB menu (GRUB_TOP_LEVEL) from this file.
-    mkdir -p /var/lib/ocelado
-    echo "$flavor" > /var/lib/ocelado/kernel-flavor
-    /usr/libexec/ocelado/grub-default || :
-    # grub.cfg lives in the read-only root: regenerate it in a new snapshot.
-    transactional-update --non-interactive grub.cfg
     ;;
 
 format-device)
@@ -191,6 +174,6 @@ install-plugins)
     ;;
 
 *)
-    die "Uso: $0 update|rollback|auto-updates|boot-session|next-kernel|format-device|install-decky|install-plugins"
+    die "Uso: $0 update|rollback|auto-updates|boot-session|format-device|install-decky|install-plugins"
     ;;
 esac

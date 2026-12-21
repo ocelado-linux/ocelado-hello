@@ -7,7 +7,7 @@ QtObject {
     readonly property var all: [
         { id: "welcome", title: "Bienvenida", short: "Inicio", icon: Icons.home, file: "WelcomePage.qml" },
         { id: "updates", title: "Actualizaciones", short: "Actualizar", icon: Icons.updates, file: "UpdatesPage.qml" },
-        { id: "kernel", title: "Kernel y arranque", short: "Kernel", icon: Icons.kernel, file: "KernelPage.qml" },
+        { id: "boot", title: "Arranque", short: "Arranque", icon: Icons.power, file: "BootPage.qml", gameMode: true },
         { id: "storage", title: "Almacenamiento", short: "Discos", icon: Icons.storage, file: "StoragePage.qml" },
         { id: "decky", title: "Decky", short: "Decky", icon: Icons.decky, file: "DeckyPage.qml", gameMode: true },
         { id: "eac", title: "Easy Anti-Cheat", short: "Anti-cheat", icon: Icons.shield, file: "EacPage.qml" },

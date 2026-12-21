@@ -57,7 +57,7 @@ jobs:
             cat > /tmp/meta.xml <<META
           <package name="${OBS_PACKAGE}" project="${OBS_PROJECT}">
             <title>ocelado-hello: welcome app for Ocelado Linux</title>
-            <description>Welcome app for Ocelado Linux (desktop and handheld): updates and snapshots, kernel and boot session, microSD for games, Decky, controllers, apps and bug reports. Sources: https://github.com/ocelado-linux/ocelado-hello</description>
+            <description>Welcome app for Ocelado Linux (desktop and handheld): updates and snapshots, session at power-on, Easy Anti-Cheat, microSD for games, Decky, controllers, apps and bug reports. Sources: https://github.com/ocelado-linux/ocelado-hello</description>
           </package>
           META
             osc meta pkg "$OBS_PROJECT" "$OBS_PACKAGE" -F /tmp/meta.xml

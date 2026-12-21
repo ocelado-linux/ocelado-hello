@@ -47,8 +47,8 @@ ExclusiveArch:  x86_64
 
 %description
 ocelado-hello welcomes the user of Ocelado Linux and gathers the common
-settings in one place: system updates and snapshots, kernel and boot
-session, microSD cards for games, Decky Loader and its plugins,
+settings in one place: system updates and snapshots, the session at
+power-on, microSD cards for games, Decky Loader and its plugins,
 controllers, recommended apps and bug reports. It has a desktop layout
 and a handheld layout driven by a controller.
 

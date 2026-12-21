@@ -22,7 +22,7 @@ Uso: ocelado-hello [opciones]
                      abrir la app, solo las novedades, o nada.
   --handheld         Fuerza la interfaz handheld (mando, pantalla completa).
   --desktop          Fuerza la interfaz de escritorio.
-  --page <id>        Abre una sección: welcome, updates, kernel, storage,
+  --page <id>        Abre una sección: welcome, updates, boot, storage,
                      decky, eac, controllers, apps, help,
                      wizard.
   --news             Muestra las novedades de la versión instalada.

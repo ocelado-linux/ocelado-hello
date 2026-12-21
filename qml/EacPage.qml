@@ -268,7 +268,7 @@ PageBase {
         Repeater {
             model: [
                 "Si tienes Windows con BitLocker o un disco cifrado que se abre con el TPM, puede que te pida su clave de recuperación una vez. Tenla a mano.",
-                "En modo anti-cheat no se cargan drivers externos (DKMS), por ejemplo ryzen_smu o xpad-noone. En el modo normal siguen funcionando.",
+                "En modo anti-cheat no se cargan drivers externos (DKMS), por ejemplo ryzen_smu. En el modo normal siguen funcionando.",
                 "Instala la entrada de arranque anti-cheat y descarga el servicio de Easy Anti-Cheat de Epic: puede tardar varios minutos."
             ]
             delegate: RowLayout {
