@@ -7,7 +7,7 @@
       "items": [
         { "title": "Nuevo instalador", "text": "Eliges disco, particiones y usuario al instalar." },
         { "title": "Navegador Growser incluido", "text": "Se actualiza junto al sistema." },
-        { "title": "Menú de arranque con el tema de Ocelado", "text": "Y recuerda el último kernel que usaste." },
+        { "title": "Kernel oficial de openSUSE", "text": "Todas las ediciones usan kernel-default, firmado por openSUSE: funciona con el arranque seguro y Easy Anti-Cheat." },
         { "title": "Esta app, ocelado-hello", "text": "Decky, discos, mandos y más en un solo sitio." }
       ]
     }

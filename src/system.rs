@@ -146,37 +146,8 @@ impl Device {
     }
 }
 
-/// Which of the two shipped kernels is running.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum KernelFlavor {
-    Ogc,
-    Tkg,
-    Other,
-}
-
-impl KernelFlavor {
-    /// Guesses the flavor from `uname -r`. The exact suffixes depend on how
-    /// kernel-ogc and linux-tkg are packaged; adjust here if they change.
-    pub fn from_release(release: &str) -> Self {
-        let r = release.to_ascii_lowercase();
-        if r.contains("tkg") {
-            KernelFlavor::Tkg
-        } else if r.contains("ogc") {
-            KernelFlavor::Ogc
-        } else {
-            KernelFlavor::Other
-        }
-    }
-
-    pub fn id(self) -> &'static str {
-        match self {
-            KernelFlavor::Ogc => "ogc",
-            KernelFlavor::Tkg => "tkg",
-            KernelFlavor::Other => "other",
-        }
-    }
-}
-
+/// Running kernel (`uname -r`). Ocelado only ships openSUSE's
+/// kernel-default, so this is `X.Y.Z-N-default`.
 pub fn kernel_release() -> String {
     fs::read_to_string("/proc/sys/kernel/osrelease")
         .map(|s| s.trim().to_string())
@@ -260,12 +231,5 @@ LOGO="ocelado-logo"
         let oled = Device { vendor: "Valve".into(), product: "Galileo".into() };
         assert_eq!(oled.display_name(), "Steam Deck OLED");
         assert_eq!(Device::default().display_name(), "Desconocido");
-    }
-
-    #[test]
-    fn kernel_flavors() {
-        assert_eq!(KernelFlavor::from_release("6.17.2-1-ogc"), KernelFlavor::Ogc);
-        assert_eq!(KernelFlavor::from_release("6.17.2-tkg-bore"), KernelFlavor::Tkg);
-        assert_eq!(KernelFlavor::from_release("6.17.2-1-default"), KernelFlavor::Other);
     }
 }

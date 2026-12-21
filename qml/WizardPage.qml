@@ -10,8 +10,8 @@ PageBase {
     margin: Backend.handheld ? 0 : 48
 
     readonly property var steps: Backend.gameModeEdition
-        ? ["Bienvenida", "Actualizar", "Kernel", "Decky", "Apps", "Listo"]
-        : ["Bienvenida", "Actualizar", "Kernel", "Apps", "Listo"]
+        ? ["Bienvenida", "Actualizar", "Decky", "Apps", "Listo"]
+        : ["Bienvenida", "Actualizar", "Apps", "Listo"]
     property int index: 0
     readonly property string step: steps[index]
     property string autostart: "news"
@@ -96,7 +96,6 @@ PageBase {
                 Layout.fillWidth: true
                 text: page.step === "Bienvenida" ? "Te damos la bienvenida a Ocelado"
                     : page.step === "Actualizar" ? "Pon el sistema al día"
-                    : page.step === "Kernel" ? "Tu kernel"
                     : page.step === "Decky" ? "Plugins para el Modo Juego"
                     : page.step === "Apps" ? "Algunas apps útiles"
                     : "¡Todo listo!"
@@ -109,7 +108,6 @@ PageBase {
                 Layout.fillWidth: true
                 text: page.step === "Bienvenida" ? "Te llevará un par de minutos. Puedes saltarte cualquier paso y hacerlo luego desde la app."
                     : page.step === "Actualizar" ? "Se descarga en segundo plano y se aplica al reiniciar."
-                    : page.step === "Kernel" ? "Ocelado trae dos. Puedes cambiar cuando quieras desde Kernel y arranque."
                     : page.step === "Decky" ? "Decky añade menús al acceso rápido (···) del Modo Juego."
                     : page.step === "Apps" ? "Desde Flathub. Marca las que quieras o sigue sin instalar nada."
                     : "Una última cosa antes de empezar."
@@ -136,25 +134,6 @@ PageBase {
                 badge: Backend.rebootPending ? "Listo" : ""
                 badgeTone: "green"
                 onClicked: Backend.updateSystem()
-            }
-
-            // Kernel
-            ColumnLayout {
-                visible: page.step === "Kernel"
-                Layout.fillWidth: true
-                spacing: Theme.gap
-                InfoTile {
-                    Layout.fillWidth: true
-                    label: "En uso"
-                    value: (Backend.kernelFlavor === "ogc" ? "OGC" : Backend.kernelFlavor === "tkg" ? "linux-tkg" : "Otro") + " · " + Backend.kernelRelease
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: "OGC está pensado para portátiles de juego (mandos, TDP, pantallas). linux-tkg, para un escritorio fluido. GRUB arranca siempre el último que usaste."
-                    color: Theme.textMuted
-                    font.pixelSize: Theme.fontBody
-                    wrapMode: Text.WordWrap
-                }
             }
 
             // Decky

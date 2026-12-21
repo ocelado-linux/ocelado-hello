@@ -5,8 +5,6 @@ import org.ocelado.hello
 
 PageBase {
     id: page
-    readonly property string kernelName: Backend.kernelFlavor === "ogc" ? "OGC"
-                                       : Backend.kernelFlavor === "tkg" ? "linux-tkg" : "otro"
 
     Card {
         Layout.fillWidth: true
@@ -43,7 +41,7 @@ PageBase {
                     Layout.fillWidth: true
                     text: Backend.gameModeEdition
                           ? "Base openSUSE Tumbleweed inmutable con el Modo Juego de Steam y Plasma para el escritorio. Aquí tienes lo esencial para dejarlo a tu gusto."
-                          : "Base openSUSE Tumbleweed inmutable con KDE Plasma y kernel linux-tkg para jugar en tu PC. Aquí tienes lo esencial para empezar."
+                          : "Base openSUSE Tumbleweed inmutable con KDE Plasma y el kernel oficial de openSUSE (kernel-default) para jugar en tu PC. Aquí tienes lo esencial para empezar."
                     color: Theme.textSoft
                     font.pixelSize: Theme.handheld ? 18 : 15
                     wrapMode: Text.WordWrap
@@ -100,12 +98,12 @@ PageBase {
         }
         ListRow {
             Layout.fillWidth: true
-            text: "Elegir kernel"
-            subtitle: "En uso: " + page.kernelName
-            iconPath: Icons.kernel
+            text: "Easy Anti-Cheat"
+            subtitle: "Fortnite y otros juegos con anti-cheat"
+            iconPath: Icons.shield
             tint: "#c7b6f0"
             chevron: true
-            onClicked: page.navigate("kernel")
+            onClicked: page.navigate("eac")
         }
         ListRow {
             Layout.fillWidth: true
@@ -126,7 +124,7 @@ PageBase {
         columnSpacing: Theme.gap
         rowSpacing: Theme.gap
         InfoTile { Layout.fillWidth: true; label: "Base"; value: "openSUSE Tumbleweed (inmutable)" }
-        InfoTile { Layout.fillWidth: true; label: "Kernel en uso"; value: page.kernelName + " · " + Backend.kernelRelease }
+        InfoTile { Layout.fillWidth: true; label: "Kernel"; value: Backend.kernelRelease !== "" ? Backend.kernelRelease : "—" }
         InfoTile { Layout.fillWidth: true; label: "Dispositivo"; value: Backend.deviceName }
         InfoTile { Layout.fillWidth: true; label: "Procesador"; value: Backend.cpuLevel > 0 ? "x86-64-v" + Backend.cpuLevel : "—" }
     }
