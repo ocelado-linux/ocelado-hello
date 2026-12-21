@@ -5,7 +5,7 @@
 #
 
 Name:           ocelado-hello
-Version:        0.1.0
+Version:        0.2.0
 Release:        0
 Summary:        Welcome app for Ocelado Linux (desktop and handheld)
 License:        GPL-3.0-or-later
