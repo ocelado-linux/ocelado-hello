@@ -2,7 +2,7 @@
   <!-- Run on your machine before committing to OBS (OBS builds without
        network):  osc service manualrun
        Produces ocelado-hello-<version>.tar.zst, vendor.tar.zst and sets
-       Version in the spec from the latest tag (v0.1.0 → 0.1.0+git<n>.<hash>). -->
+       Version in the spec from the latest tag (v0.2.0 → 0.2.0+git<n>.<hash>). -->
   <service name="tar_scm" mode="manual">
     <param name="url">https://github.com/ocelado-linux/ocelado-hello.git</param>
     <param name="scm">git</param>

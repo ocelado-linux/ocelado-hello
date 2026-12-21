@@ -129,7 +129,11 @@ install-plugins)
     store=""
     for id in "$@"; do
         # Fixed list: store name in the Decky store, or a GitHub repository
+        # and the release asset to take from it
+        asset='\.zip$'
         case "$id" in
+            panel-de-control) repo="Hooandee/panel-de-control"; name=""
+                              asset='^Panel[ .]de[ .]Control\.zip$' ;;
             unifideck)       repo="mubaraknumann/unifideck"; name="" ;;
             css-loader)      repo=""; name="CSS Loader" ;;
             steamgriddb)     repo=""; name="SteamGridDB" ;;
@@ -138,10 +142,18 @@ install-plugins)
         esac
         rm -rf "$work/x" "$work/plugin.zip"
         if [ -n "$repo" ]; then
-            url="$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" \
-                | jq -r '[.assets[] | select(.name | endswith(".zip"))][0].browser_download_url')"
-            [ -n "$url" ] && [ "$url" != null ] || die "No se encontró la última versión de $id"
+            rel="$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest")"
+            url="$(jq -r --arg re "$asset" \
+                '[.assets[] | select(.name | test($re))][0].browser_download_url // empty' <<<"$rel")"
+            digest="$(jq -r --arg re "$asset" \
+                '[.assets[] | select(.name | test($re))][0].digest // empty' <<<"$rel")"
+            [ -n "$url" ] || die "No se encontró la última versión de $id"
             curl -fsSL -o "$work/plugin.zip" "$url"
+            # GitHub publishes the asset's sha256: check it when there is one
+            if [[ "$digest" == sha256:* ]]; then
+                [ "$(sha256sum "$work/plugin.zip" | cut -d' ' -f1)" = "${digest#sha256:}" ] \
+                    || die "La descarga de $id no coincide con la publicada en GitHub"
+            fi
         else
             # Same as Decky's store: newest version first, artifact URL or
             # the CDN by hash, and the zip must match the hash

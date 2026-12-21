@@ -1,7 +1,7 @@
 name: Publish to OBS
 
-# A new tag (v0.2.0…) sends that version to OBS. "Run workflow" sends the
-# current main (version 0.1.0+git<n>.<hash>), useful for testing builds.
+# A new tag (v0.3.0…) sends that version to OBS. "Run workflow" sends the
+# current main (version 0.2.0+git<n>.<hash>), useful for testing builds.
 on:
   push:
     tags: ["v*"]

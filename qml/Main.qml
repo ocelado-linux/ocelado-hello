@@ -176,6 +176,23 @@ ApplicationWindow {
         }
     }
 
+    // The handheld layout is fullscreen, without a title bar: these stand in
+    // for its minimize and close buttons (top bar, View and Menu buttons).
+    function minimizeWindow() {
+        win.showMinimized()
+    }
+    function closeWindow(ask) {
+        if (Backend.busy)
+            confirm.ask("¿Cerrar con una tarea en marcha?",
+                        "Hay algo en curso (" + (Backend.busyText !== "" ? Backend.busyText : "una tarea") + "). Si cierras ahora puede quedarse a medias.",
+                        "Cerrar", true, function () { Qt.quit() })
+        else if (ask)
+            confirm.ask("¿Cerrar Ocelado Hello?", "Puedes volver a abrirla desde el menú de aplicaciones.",
+                        "Cerrar", false, function () { Qt.quit() })
+        else
+            Qt.quit()
+    }
+
     function handleNav(action) {
         if (confirm.opened && action === "back") {
             confirm.close()
@@ -200,6 +217,8 @@ ApplicationWindow {
         case "back": if (!wizard && current !== "welcome") go("welcome"); break
         case "prev": if (!confirm.opened && !news.opened) step(-1); break
         case "next": if (!confirm.opened && !news.opened) step(1); break
+        case "view": if (Backend.handheld) minimizeWindow(); break
+        case "menu": if (Backend.handheld && !confirm.opened) closeWindow(true); break
         }
     }
 
@@ -284,6 +303,8 @@ ApplicationWindow {
                 pages: win.pages
                 current: win.current
                 onSelected: function (id) { win.go(id) }
+                onMinimizeRequested: win.minimizeWindow()
+                onCloseRequested: win.closeWindow(false)
             }
 
             // Progress of long actions

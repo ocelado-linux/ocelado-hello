@@ -69,6 +69,14 @@ pub struct Plugin {
 
 pub const PLUGINS: &[Plugin] = &[
     Plugin {
+        id: "panel-de-control",
+        plugin_name: "Panel de Control",
+        name: "Panel de Control",
+        description: "TDP, ventiladores, rendimiento y más para portátiles de juego.",
+        source: "GitHub · fuera de la tienda Decky",
+        note: "",
+    },
+    Plugin {
         id: "unifideck",
         plugin_name: "Unifideck",
         name: "Unifideck",

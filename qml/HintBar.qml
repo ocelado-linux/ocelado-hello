@@ -23,7 +23,7 @@ Rectangle {
     component Hint: RowLayout {
         property string key
         property string label
-        spacing: 10
+        spacing: 8
         Rectangle {
             readonly property bool round: ["A", "B", "X", "Y"].indexOf(parent.key) >= 0
             implicitWidth: round ? 30 : keyLabel.implicitWidth + 16
@@ -49,20 +49,34 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 36
-        anchors.rightMargin: 36
-        spacing: 28
-        Item { Layout.fillWidth: true }
-        Hint { visible: !bar.exclusive; key: "A"; label: "Seleccionar" }
-        Repeater {
-            model: bar.hints
-            delegate: Hint {
-                required property var modelData
-                key: modelData.key
-                label: modelData.text
-            }
+        anchors.leftMargin: 28
+        anchors.rightMargin: 28
+        spacing: 20
+        // Fullscreen window: how to leave it with the controller. Shown when
+        // there is room next to the page's hints (the top bar has buttons).
+        RowLayout {
+            id: windowHints
+            spacing: 20
+            visible: !bar.exclusive && Backend.handheld
+                     && implicitWidth + pageHints.implicitWidth + 40 + 56 <= bar.width
+            Hint { key: "View"; label: "Minimizar" }
+            Hint { key: "Menu"; label: "Cerrar" }
         }
-        Hint { visible: !bar.exclusive; key: "B"; label: bar.wizard ? "Paso anterior" : "Atrás" }
-        Hint { visible: !bar.wizard && !bar.exclusive; key: "L1 R1"; label: "Sección" }
+        Item { Layout.fillWidth: true }
+        RowLayout {
+            id: pageHints
+            spacing: 20
+            Hint { visible: !bar.exclusive; key: "A"; label: "Seleccionar" }
+            Repeater {
+                model: bar.hints
+                delegate: Hint {
+                    required property var modelData
+                    key: modelData.key
+                    label: modelData.text
+                }
+            }
+            Hint { visible: !bar.exclusive; key: "B"; label: bar.wizard ? "Paso anterior" : "Atrás" }
+            Hint { visible: !bar.wizard && !bar.exclusive; key: "L1 R1"; label: "Sección" }
+        }
     }
 }
