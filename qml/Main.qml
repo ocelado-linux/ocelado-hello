@@ -6,7 +6,7 @@ import org.ocelado.hello
 ApplicationWindow {
     id: win
 
-    readonly property var pages: Pages.visible(Backend.gameModeEdition)
+    readonly property var pages: Pages.visible(Backend.gameModeEdition, Backend.irori)
     // "wizard" is the first-boot assistant; the rest are entries of `pages`.
     property string current: initialPage()
     readonly property bool wizard: current === "wizard"

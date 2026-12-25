@@ -4,6 +4,7 @@
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
+use std::process::{Command, Stdio};
 
 /// Parsed `/etc/os-release` (or `/usr/lib/os-release`).
 #[derive(Debug, Default, Clone)]
@@ -51,6 +52,41 @@ impl OsRelease {
             .or_else(|| self.get("VERSION_ID"))
             .unwrap_or("")
             .to_string()
+    }
+}
+
+/// What the Game Mode session opens: Steam (gamescope-session-steam) or the
+/// Irori launcher (ocelado-irori-session), as `ocelado-gamemode --session`
+/// (deckifier) reports it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GameModeFrontend {
+    Steam,
+    Irori,
+}
+
+impl GameModeFrontend {
+    /// From the output of `ocelado-gamemode --session`. Anything that is not
+    /// the Irori session (Steam's, empty, unknown) keeps the Steam behaviour.
+    pub fn from_session(output: &str) -> Self {
+        let name = output.trim().rsplit('/').next().unwrap_or("");
+        if name == "ocelado-irori-session.desktop" {
+            GameModeFrontend::Irori
+        } else {
+            GameModeFrontend::Steam
+        }
+    }
+
+    /// Asks `/usr/bin/ocelado-gamemode --session`; Steam when it is missing
+    /// or fails (older deckifier, Desktop editions).
+    pub fn detect() -> Self {
+        Self::detect_with(Path::new("/usr/bin/ocelado-gamemode"))
+    }
+
+    pub fn detect_with(tool: &Path) -> Self {
+        match Command::new(tool).arg("--session").stdin(Stdio::null()).stderr(Stdio::null()).output() {
+            Ok(out) if out.status.success() => Self::from_session(&String::from_utf8_lossy(&out.stdout)),
+            _ => GameModeFrontend::Steam,
+        }
     }
 }
 
@@ -223,6 +259,38 @@ LOGO="ocelado-logo"
         let minimal = OsRelease::parse("VARIANT_ID=desktop-minimal");
         assert_eq!(Edition::detect(&minimal, &other), Edition::DesktopMinimal);
         assert!(!Edition::Desktop.has_game_mode());
+        assert_eq!(
+            GameModeFrontend::from_session("ocelado-irori-session.desktop\n"),
+            GameModeFrontend::Irori
+        );
+        assert_eq!(
+            GameModeFrontend::from_session("/usr/share/wayland-sessions/ocelado-irori-session.desktop"),
+            GameModeFrontend::Irori
+        );
+        assert_eq!(GameModeFrontend::from_session("gamescope-session-steam.desktop\n"), GameModeFrontend::Steam);
+        assert_eq!(GameModeFrontend::from_session(""), GameModeFrontend::Steam);
+        assert_eq!(GameModeFrontend::from_session("something-else.desktop"), GameModeFrontend::Steam);
+    }
+
+    #[test]
+    fn game_mode_frontend_from_the_tool() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("ocelado-hello-gamemode-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let script = |name: &str, body: &str| {
+            let p = dir.join(name);
+            fs::write(&p, format!("#!/bin/sh\n{body}\n")).unwrap();
+            fs::set_permissions(&p, fs::Permissions::from_mode(0o755)).unwrap();
+            p
+        };
+        let irori = script("irori", r#"[ "$1" = --session ] && echo ocelado-irori-session.desktop"#);
+        let steam = script("steam", r#"[ "$1" = --session ] && echo gamescope-session-steam.desktop"#);
+        let failing = script("failing", "echo ocelado-irori-session.desktop; exit 1");
+        assert_eq!(GameModeFrontend::detect_with(&irori), GameModeFrontend::Irori);
+        assert_eq!(GameModeFrontend::detect_with(&steam), GameModeFrontend::Steam);
+        assert_eq!(GameModeFrontend::detect_with(&failing), GameModeFrontend::Steam);
+        assert_eq!(GameModeFrontend::detect_with(&dir.join("missing")), GameModeFrontend::Steam);
+        let _ = fs::remove_dir_all(&dir);
         assert!(Edition::SteamDeck.has_game_mode());
     }
 

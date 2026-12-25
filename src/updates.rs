@@ -1,4 +1,5 @@
-//! System updates (transactional-update) and btrfs snapshots (snapper).
+//! System updates (ocelado-update, a transactional-update wrapper) and btrfs
+//! snapshots (snapper).
 
 use serde::Serialize;
 use serde_json::Value;

@@ -18,11 +18,11 @@ The interface is in Spanish for now.
 
 | Section | What it does |
 |---|---|
-| Bienvenida | Edition, version, kernel and device; first steps |
-| Actualizaciones | `transactional-update dup`, Flatpak updates, background updates (timer), snapper snapshots and rollback |
+| Bienvenida | Edition, version, kernel and device; first steps (on Irori editions: open Steam and sign in once, since Irori installs Steam games through the Steam client) |
+| Actualizaciones | `ocelado-update dup` (transactional-update with system extensions such as EAC unmerged from /usr), Flatpak updates, background updates (timer), snapper snapshots and rollback |
 | Arranque | Session at power-on (last / Game Mode / Desktop); editions with Game Mode only |
 | Almacenamiento | Disks, usage and Steam libraries; prepare a microSD/USB disk for games (ext4), eject |
-| Decky | Install or update Decky Loader (official installer, shows installed and latest version) and recommended plugins: Panel de Control and Unifideck from their GitHub releases (sha256 checked when GitHub publishes it), the rest from the Decky store (hash checked) |
+| Decky | Install or update Decky Loader (official installer, shows installed and latest version) and recommended plugins: Panel de Control and Unifideck from their GitHub releases (sha256 checked when GitHub publishes it), the rest from the Decky store (hash checked). Game Mode editions running Steam only: hidden, with its wizard step, on Irori editions |
 | Easy Anti-Cheat | Fortnite and other EAC games, through `ocelado-eac` (ocelado-release ≥ 1.56): checklist from `ocelado-eac status`, *Instalar / completar* (`install`, with the MokManager password and live progress), restart into the anti-cheat entry (`boot`) or into the BIOS |
 | Mandos y hardware | Bluetooth pairing, button test, fan and temperatures |
 | Aplicaciones | Recommended apps, installed in one go without a password: Flathub apps in the user's Flatpak installation (Flathub added if missing); ArtCraft Launcher from ArtCraft's own Flatpak repository (added to the user's installation); RecompLauncher as its official AppImage from GitHub (sha256 checked) in `~/Applications`, with a menu entry; it updates itself |
@@ -85,6 +85,12 @@ The helper relies on Ocelado's own pieces:
 - session at power-on: `BOOT_SESSION` in `/etc/ogc-handheld/boot-session.conf`
   (deckifier).
 
+Irori editions: their Game Mode opens the Irori launcher instead of Steam.
+The app asks `/usr/bin/ocelado-gamemode --session` (deckifier) at start-up:
+`ocelado-irori-session.desktop` means Irori, anything else (or no such
+command) keeps the Steam behaviour. With Irori there is no Decky, and
+"Volver al Modo Juego" and Arranque work as with Steam.
+
 There is no kernel choice: every edition runs openSUSE's `kernel-default`
 (signed by openSUSE, which Secure Boot and Easy Anti-Cheat accept), for the
 normal boot and for the anti-cheat entry. The welcome page only shows
@@ -132,15 +138,16 @@ and `vendor.tar.zst`.
   screenshot after start-up and quits.
 - `OCELADO_HELLO_NAV=down,down,accept` replays gamepad actions before the
   screenshot.
-- Arrow keys, Enter and Esc act like the d-pad, A and B, and Ctrl+PgUp /
-  Ctrl+PgDown like L1 / R1, so it can be tried without a controller.
+- Arrow keys, Enter and Esc act like the d-pad, A and B, so it can be tried
+  without a controller. Sections: Ctrl+PgDown (AvPág) or Ctrl+Tab is the next
+  one (R1); Ctrl+PgUp (RePág) or Ctrl+Shift+Tab is the previous one (L1).
 
 ### Testing L1/R1 (change section)
 
 1. Without a controller: `OCELADO_HELLO_NAV=next,next,prev
    OCELADO_HELLO_SCREENSHOT=/tmp/shot.png ocelado-hello --handheld` must save
-   Updates (the second section) as selected; or press Ctrl+PgDown / Ctrl+PgUp
-   in the running app.
+   Updates (the second section) as selected; or, in the running app, press
+   Ctrl+PgDown (AvPág, next) and Ctrl+PgUp (RePág, previous).
 2. On the device, in Desktop Mode: from any page, R1 goes to the next section
    and L1 to the previous one, wrapping around at both ends.
 3. *Mandos y hardware* → *Empezar la prueba*: while it runs the page takes

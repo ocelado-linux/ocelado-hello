@@ -9,16 +9,19 @@ QtObject {
         { id: "updates", title: "Actualizaciones", short: "Actualizar", icon: Icons.updates, file: "UpdatesPage.qml" },
         { id: "boot", title: "Arranque", short: "Arranque", icon: Icons.power, file: "BootPage.qml", gameMode: true },
         { id: "storage", title: "Almacenamiento", short: "Discos", icon: Icons.storage, file: "StoragePage.qml" },
-        { id: "decky", title: "Decky", short: "Decky", icon: Icons.decky, file: "DeckyPage.qml", gameMode: true },
+        { id: "decky", title: "Decky", short: "Decky", icon: Icons.decky, file: "DeckyPage.qml", gameMode: true, steamOnly: true },
         { id: "eac", title: "Easy Anti-Cheat", short: "Anti-cheat", icon: Icons.shield, file: "EacPage.qml" },
         { id: "controllers", title: "Mandos y hardware", short: "Mandos", icon: Icons.controllers, file: "ControllersPage.qml" },
         { id: "apps", title: "Aplicaciones", short: "Apps", icon: Icons.apps, file: "AppsPage.qml" },
         { id: "help", title: "Ayuda y comunidad", short: "Ayuda", icon: Icons.help, file: "HelpPage.qml" }
     ]
 
-    /// Sections shown for this edition (Decky only with Game Mode).
-    function visible(gameModeEdition) {
-        return all.filter(function (p) { return !p.gameMode || gameModeEdition })
+    /// Sections shown for this edition: Arranque and Decky only with Game
+    /// Mode, and Decky only when Game Mode runs Steam (not Irori).
+    function visible(gameModeEdition, irori) {
+        return all.filter(function (p) {
+            return (!p.gameMode || gameModeEdition) && !(p.steamOnly && irori)
+        })
     }
 
     function find(id) {

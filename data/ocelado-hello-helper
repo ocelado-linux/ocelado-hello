@@ -3,7 +3,7 @@
 # Runs as root through pkexec (polkit action org.ocelado.hello.manage).
 # Every argument is validated here; nothing else can be run through it.
 #
-#   update                         transactional-update dup (new snapshot)
+#   update                         ocelado-update dup (new snapshot)
 #   rollback <snapshot>            boot that snapshot from the next reboot
 #   auto-updates on|off            transactional-update.timer
 #   boot-session last|gamemode|desktop
@@ -31,7 +31,11 @@ shift || true
 
 case "$cmd" in
 update)
-    transactional-update --non-interactive dup
+    # Not transactional-update directly: with a system extension merged on
+    # /usr (Epic's easyanticheat_eos) it discards the new snapshot.
+    # ocelado-update unmerges it around the update and adds --continue when
+    # an earlier update is still waiting for a reboot.
+    /usr/bin/ocelado-update --non-interactive dup
     ;;
 
 rollback)

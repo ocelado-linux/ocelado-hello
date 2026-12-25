@@ -79,7 +79,7 @@ PageBase {
                 onClicked: page.includeJournal = !page.includeJournal
             }
             ListRow {
-                visible: Backend.gameModeEdition
+                visible: Backend.deckyAvailable
                 Layout.fillWidth: true
                 text: "Registro de Decky"
                 trailing: "switch"

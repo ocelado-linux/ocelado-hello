@@ -5,7 +5,7 @@
 #
 
 Name:           ocelado-hello
-Version:        0.2.0
+Version:        0.2.1
 Release:        0
 Summary:        Welcome app for Ocelado Linux (desktop and handheld)
 License:        GPL-3.0-or-later
@@ -38,6 +38,8 @@ Requires:       parted
 Requires:       polkit
 Requires:       snapper
 Requires:       transactional-update
+# system updates go through it (see data/ocelado-hello-helper)
+Requires:       /usr/bin/ocelado-update
 Requires:       udisks2
 Requires:       unzip
 Requires:       util-linux
