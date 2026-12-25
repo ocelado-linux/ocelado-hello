@@ -40,7 +40,7 @@ PageBase {
                 Label {
                     Layout.fillWidth: true
                     text: Backend.gameModeEdition
-                          ? "Base openSUSE Tumbleweed inmutable con el Modo Juego de Steam y Plasma para el escritorio. Aquí tienes lo esencial para dejarlo a tu gusto."
+                          ? "Base openSUSE Tumbleweed inmutable con el Modo Juego " + (Backend.irori ? "con Irori" : "de Steam") + " y Plasma para el escritorio. Aquí tienes lo esencial para dejarlo a tu gusto."
                           : "Base openSUSE Tumbleweed inmutable con KDE Plasma y el kernel oficial de openSUSE (kernel-default) para jugar en tu PC. Aquí tienes lo esencial para empezar."
                     color: Theme.textSoft
                     font.pixelSize: Theme.handheld ? 18 : 15
@@ -87,7 +87,18 @@ PageBase {
             onClicked: page.navigate("updates")
         }
         ListRow {
-            visible: Backend.gameModeEdition
+            // Irori installs Steam games through the Steam client
+            visible: Backend.irori
+            Layout.fillWidth: true
+            text: "Abre Steam e inicia sesión una vez"
+            subtitle: "Irori instala los juegos de Steam a través del cliente de Steam"
+            iconPath: Icons.controllers
+            tint: Theme.blue
+            chevron: true
+            onClicked: Qt.openUrlExternally("steam://open/main")
+        }
+        ListRow {
+            visible: Backend.deckyAvailable
             Layout.fillWidth: true
             text: "Decky y módulos"
             subtitle: Backend.deckyInstalled ? "Decky instalado" : "Plugins para el Modo Juego"

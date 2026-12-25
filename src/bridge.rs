@@ -45,6 +45,10 @@ pub mod qobject {
         #[qproperty(QString, edition_id)]
         #[qproperty(QString, edition_name)]
         #[qproperty(bool, game_mode_edition)]
+        /// Game Mode opens the Irori launcher instead of Steam (no Decky).
+        #[qproperty(bool, irori)]
+        /// Decky makes sense here: Game Mode edition running Steam.
+        #[qproperty(bool, decky_available)]
         #[qproperty(bool, in_game_mode)]
         #[qproperty(QString, device_name)]
         #[qproperty(bool, steam_deck)]
@@ -204,6 +208,8 @@ pub struct BackendRust {
     edition_id: QString,
     edition_name: QString,
     game_mode_edition: bool,
+    irori: bool,
+    decky_available: bool,
     in_game_mode: bool,
     device_name: QString,
     steam_deck: bool,
@@ -272,6 +278,9 @@ impl cxx_qt::Initialize for qobject::Backend {
         self.as_mut().set_edition_id(qs(edition.id()));
         self.as_mut().set_edition_name(qs(edition.display_name()));
         self.as_mut().set_game_mode_edition(edition.has_game_mode());
+        let irori = edition.has_game_mode() && system::GameModeFrontend::detect() == system::GameModeFrontend::Irori;
+        self.as_mut().set_irori(irori);
+        self.as_mut().set_decky_available(edition.has_game_mode() && !irori);
         self.as_mut().set_in_game_mode(system::in_game_mode());
         self.as_mut().set_device_name(qs(device.display_name()));
         self.as_mut().set_steam_deck(device.is_steam_deck());
@@ -671,7 +680,10 @@ impl qobject::Backend {
                 if *self.in_game_mode() { "Modo Juego" } else { "Escritorio" }.to_string(),
             ),
         ];
-        if *self.game_mode_edition() {
+        if *self.irori() {
+            lines.push(("Modo Juego".to_string(), "Irori".to_string()));
+        }
+        if *self.decky_available() {
             lines.push((
                 "Decky".to_string(),
                 if *self.decky_installed() { "instalado" } else { "no instalado" }.to_string(),
@@ -681,6 +693,7 @@ impl qobject::Backend {
     }
 
     pub fn create_report(self: Pin<&mut Self>, description: &QString, journal: bool, decky: bool) {
+        let decky = decky && *self.decky_available();
         let summary = self.summary();
         let description = description.to_string();
         self.spawn_task(

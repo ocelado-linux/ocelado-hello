@@ -9,7 +9,7 @@ PageBase {
     id: page
     margin: Backend.handheld ? 0 : 48
 
-    readonly property var steps: Backend.gameModeEdition
+    readonly property var steps: Backend.deckyAvailable
         ? ["Bienvenida", "Actualizar", "Decky", "Apps", "Listo"]
         : ["Bienvenida", "Actualizar", "Apps", "Listo"]
     property int index: 0

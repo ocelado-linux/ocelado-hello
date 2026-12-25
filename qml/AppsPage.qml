@@ -92,7 +92,7 @@ PageBase {
         Layout.fillWidth: true
         Label {
             Layout.fillWidth: true
-            text: "Se instalan desde Flathub y se actualizan con el resto de apps."
+            text: "Casi todas vienen de Flathub y se actualizan con el resto de apps. ArtCraft Launcher viene de su propio repositorio Flatpak y RecompLauncher es una AppImage que se actualiza desde la propia app."
             color: Theme.textFaint
             font.pixelSize: Theme.fontSmall
             wrapMode: Text.WordWrap

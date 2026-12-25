@@ -7,7 +7,7 @@ import org.ocelado.hello
 PageBase {
     id: page
     title: "Arranque"
-    description: "Qué sesión se abre al encender: el Modo Juego de Steam o el escritorio."
+    description: "Qué sesión se abre al encender: el Modo Juego " + (Backend.irori ? "con Irori" : "de Steam") + " o el escritorio."
 
     SectionLabel { text: "Sesión al encender" }
 
