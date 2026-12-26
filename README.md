@@ -72,9 +72,9 @@ started with `pkexec`, each with a polkit action:
 | Helper | polkit action | Does |
 |---|---|---|
 | `ocelado-hello-query` | `org.ocelado.hello.query` | list snapshots |
-| `ocelado-hello-helper` | `org.ocelado.hello.manage` | update, rollback, background updates, session at power-on, format a microSD/USB disk, install/update Decky, install listed Decky plugins |
+| `ocelado-hello-helper` | `org.ocelado.hello.manage` | update, rollback, background updates, session at power-on, restart into the anti-cheat entry (`eac-boot`), format a microSD/USB disk, install/update Decky, install listed Decky plugins |
 
-| `/usr/bin/ocelado-eac` (ocelado-release) | `org.ocelado.hello.eac` | full check (`status` as root), `install`, `boot`; asks for the password (`auth_admin_keep`) as it touches Secure Boot keys |
+| `/usr/bin/ocelado-eac` (ocelado-release) | `org.ocelado.hello.eac` | full check (`status` as root) and `install`; asks for the password (`auth_admin_keep`) as it can remove Secure Boot keys |
 
 The two helpers validate every argument and only accept a fixed set of commands. As on
 SteamOS, the user at the device does not need a password (Game Mode has no

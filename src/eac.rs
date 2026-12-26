@@ -18,6 +18,8 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 
+use crate::privileged::{self, HELPER};
+
 /// The tool. `OCELADO_EAC` overrides it for development.
 pub fn tool_path() -> PathBuf {
     std::env::var_os("OCELADO_EAC")
@@ -557,31 +559,21 @@ pub fn install(
 
 // ---- boot ----
 
-/// `pkexec ocelado-eac boot`: restarts once into the anti-cheat entry.
-/// Only returns when it failed (otherwise the computer restarts).
+/// `ocelado-eac boot`: restarts once into the anti-cheat entry. It goes
+/// through ocelado-hello-helper, which needs no password (the app has
+/// already asked for confirmation). Only returns when it failed.
 pub fn boot() -> Result<(), String> {
     if !available() {
         return Err("Falta la herramienta ocelado-eac: actualiza el sistema.".into());
     }
-    let output = Command::new("pkexec")
-        .arg(tool_path())
-        .arg("boot")
-        .stdin(Stdio::null())
-        .output()
-        .map_err(|e| format!("No se pudo ejecutar pkexec: {e}"))?;
-    match output.status.code() {
-        Some(0) => Ok(()),
-        Some(126) => Err("Autorización cancelada.".into()),
-        Some(127) => Err("No tienes permiso para hacer esto.".into()),
-        _ => {
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            if stderr.contains("No anti-cheat entry in the boot menu") {
-                Err("No hay entrada anti-cheat en el menú de arranque: pulsa «Instalar / completar».".into())
-            } else {
-                let last = stderr.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("").trim();
-                Err(if last.is_empty() { "No se pudo reiniciar en modo anti-cheat.".into() } else { last.to_string() })
-            }
-        }
+    privileged::run(HELPER, &["eac-boot"]).map(|_| ()).map_err(boot_error)
+}
+
+fn boot_error(message: String) -> String {
+    if message.contains("No anti-cheat entry in the boot menu") {
+        "No hay entrada anti-cheat en el menú de arranque: pulsa «Instalar / completar».".into()
+    } else {
+        message
     }
 }
 
@@ -691,6 +683,12 @@ Easy Anti-Cheat service
         assert_eq!(translate_check("something new"), "something new");
         assert_eq!(translate_note("CN=Microsoft Corporation UEFI CA 2011"), "CN=Microsoft Corporation UEFI CA 2011");
         assert_eq!(parse_status("", 1, false).state, "error");
+    }
+
+    #[test]
+    fn boot_errors() {
+        assert!(boot_error("No anti-cheat entry in the boot menu: run install".into()).contains("Instalar / completar"));
+        assert_eq!(boot_error("Autorización cancelada.".into()), "Autorización cancelada.");
     }
 
     #[test]

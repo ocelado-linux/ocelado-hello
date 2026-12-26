@@ -7,6 +7,7 @@
 #   rollback <snapshot>            boot that snapshot from the next reboot
 #   auto-updates on|off            transactional-update.timer
 #   boot-session last|gamemode|desktop
+#   eac-boot                       restart once into the anti-cheat entry
 #   format-device <disk>           wipe a microSD/USB disk, one ext4 partition
 #   install-decky                  install or update Decky Loader
 #   install-plugins <id>...        Decky plugins from the fixed list below
@@ -62,6 +63,13 @@ boot-session)
     [ -e /etc/ocelado/boot-session.conf ] && conf=/etc/ocelado/boot-session.conf
     mkdir -p "${conf%/*}"
     printf '# Session at power-on: last, gamemode or desktop (set by ocelado-hello)\nBOOT_SESSION=%s\n' "$mode" > "$conf"
+    ;;
+
+eac-boot)
+    # Through here and not pkexec ocelado-eac: that one asks for the password
+    # (it can remove Secure Boot keys). This only picks an existing boot
+    # entry for the next start and restarts.
+    exec /usr/bin/ocelado-eac boot
     ;;
 
 format-device)
@@ -190,6 +198,6 @@ install-plugins)
     ;;
 
 *)
-    die "Uso: $0 update|rollback|auto-updates|boot-session|format-device|install-decky|install-plugins"
+    die "Uso: $0 update|rollback|auto-updates|boot-session|eac-boot|format-device|install-decky|install-plugins"
     ;;
 esac
