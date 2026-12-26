@@ -20,7 +20,7 @@
   </action>
 
   <!-- Like SteamOS: the user at the device can update, roll back, change the
-       boot options, prepare a microSD and install the listed Decky plugins
+       boot options, restart into the anti-cheat entry, prepare a microSD and install the listed Decky plugins
        without a password. Game Mode has no polkit agent to ask for one.
        Change allow_active to auth_admin_keep to require the password. -->
   <action id="org.ocelado.hello.manage">
@@ -36,9 +36,10 @@
     <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/ocelado-hello/ocelado-hello-helper</annotate>
   </action>
 
-  <!-- ocelado-eac (from ocelado-release): full check, Easy Anti-Cheat setup
-       (removes boot keys) and the one-time anti-cheat boot. It touches
-       Secure Boot keys, so the password is asked (kept for a few minutes). -->
+  <!-- ocelado-eac (from ocelado-release): full check and Easy Anti-Cheat setup.
+       It can remove Secure Boot keys, so the password is asked (kept for a
+       few minutes). The one-time anti-cheat boot goes through
+       ocelado-hello-helper (manage), without a password. -->
   <action id="org.ocelado.hello.eac">
     <description>Set up Easy Anti-Cheat</description>
     <description xml:lang="es">Preparar Easy Anti-Cheat</description>
