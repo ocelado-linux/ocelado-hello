@@ -21,6 +21,9 @@ pub struct Snapshot {
 
 /// Parses `snapper --jsonout list`. Unknown or missing fields are tolerated,
 /// snapshot 0 ("current") is skipped and the newest come first.
+///
+/// The hourly "timeline" snapshots of snapper are left out: they are copies of
+/// the running system, so going back to one of them would not undo an update.
 pub fn parse_snapshots(json: &str) -> Vec<Snapshot> {
     let Ok(value) = serde_json::from_str::<Value>(json) else {
         return Vec::new();
@@ -39,13 +42,15 @@ pub fn parse_snapshots(json: &str) -> Vec<Snapshot> {
             }
             let text = |k: &str| s.get(k).and_then(Value::as_str).unwrap_or("").to_string();
             let flag = |k: &str| s.get(k).and_then(Value::as_bool).unwrap_or(false);
-            Some(Snapshot {
+            let snap = Snapshot {
                 number,
                 date: text("date"),
                 description: text("description"),
                 active: flag("active"),
                 default: flag("default"),
-            })
+            };
+            let timeline = snap.description == "timeline" && !snap.active && !snap.default;
+            (!timeline).then_some(snap)
         })
         .collect();
     snaps.sort_by(|a, b| b.number.cmp(&a.number));
@@ -124,5 +129,24 @@ mod tests {
         assert!(s[1].active);
         assert!(reboot_pending(&s));
         assert!(parse_snapshots("not json").is_empty());
+    }
+
+    #[test]
+    fn leaves_timeline_snapshots_out() {
+        let json = r#"{"root":[
+            {"number":18,"default":false,"active":false,"date":"","description":"Snapshot Update of #17"},
+            {"number":19,"default":false,"active":false,"date":"","description":"timeline"},
+            {"number":20,"default":true,"active":true,"date":"","description":"Snapshot Update of #18"},
+            {"number":21,"default":false,"active":false,"date":"","description":"timeline"}
+        ]}"#;
+        let numbers: Vec<u64> = parse_snapshots(json).iter().map(|s| s.number).collect();
+        assert_eq!(numbers, [20, 18]);
+
+        // unless the system is running on one, or will after a reboot
+        let json = r#"{"root":[
+            {"number":19,"default":false,"active":true,"date":"","description":"timeline"},
+            {"number":20,"default":true,"active":false,"date":"","description":"timeline"}
+        ]}"#;
+        assert_eq!(parse_snapshots(json).len(), 2);
     }
 }
